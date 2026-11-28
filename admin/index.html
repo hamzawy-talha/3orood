@@ -292,6 +292,7 @@
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let offers = [], places = [], categories = [], banners = [];
   let placesMap = {}, categoriesMap = {};
+  let currentAdminUser = null;
 
   async function checkSession() {
     const { data: { session } } = await db.auth.getSession();
@@ -304,6 +305,7 @@
     const dashEl = document.getElementById('dashboard-screen');
     
     if (session && session.user) {
+      currentAdminUser = session.user;
       loginEl.style.display = 'none';
       dashEl.style.display = 'block';
       document.getElementById('admin-email-display').textContent = `الحساب: ${session.user.email}`;
@@ -344,11 +346,14 @@
   async function logout() { await db.auth.signOut(); }
 
   function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
-    document.getElementById(`tab-btn-${name}`).classList.add('active');
-    document.getElementById(`panel-${name}`).classList.add('active');
-  }
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-btn-${name}`).classList.add('active');
+      document.getElementById(`panel-${name}`).classList.add('active');
+  
+      if (name === 'messages' && typeof loadMessages === 'function') loadMessages();
+      if (name === 'profile' && currentAdminUser && typeof buildProfileUI === 'function') buildProfileUI(currentAdminUser);
+    }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -655,9 +660,11 @@
     else await loadAll();
   }
 
-  checkSession();
 </script>
   <script src="messages.js?v=1"></script>
 <script src="profile.js?v=1"></script>
+  <script>
+  checkSession();
+</script>
 </body>
 </html>
