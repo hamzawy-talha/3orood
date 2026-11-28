@@ -34,7 +34,8 @@
     .logout-btn { background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.3); padding:8px 16px; border-radius:10px; font-family:inherit; font-weight:700; cursor:pointer; }
     .logout-btn:hover { background:var(--danger); border-color:var(--danger); }
 
-    .nav-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+    /* .nav-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; } */
+    .nav-tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
     .tab-btn { background:#fff; border:2px solid var(--border); padding:14px 10px; border-radius:14px; font-family:inherit; font-size:0.98rem; font-weight:800; color:var(--navy); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:0.2s; }
     .tab-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 8px 20px rgba(15,23,42,0.18); }
     .tab-count { background:rgba(0,0,0,0.08); padding:1px 8px; border-radius:999px; font-size:0.8rem; }
@@ -192,6 +193,8 @@
           </table>
         </div>
       </div>
+      <div class="view-panel" id="panel-messages"></div>
+    <div class="view-panel" id="panel-profile"></div>
     </div>
   </div>
 </div>
@@ -300,11 +303,14 @@
   function handleAuthState(session) {
     const loginEl = document.getElementById('login-screen');
     const dashEl = document.getElementById('dashboard-screen');
+    
     if (session && session.user) {
       loginEl.style.display = 'none';
       dashEl.style.display = 'block';
       document.getElementById('admin-email-display').textContent = `الحساب: ${session.user.email}`;
       loadAll();
+      if (typeof loadMessages === 'function') loadMessages();
+      if (typeof buildProfileUI === 'function') buildProfileUI(session.user);
     } else {
       dashEl.style.display = 'none';
       loginEl.style.display = 'flex';
@@ -652,5 +658,7 @@
 
   checkSession();
 </script>
+  <script src="messages.js?v=1"></script>
+<script src="profile.js?v=1"></script>
 </body>
 </html>
